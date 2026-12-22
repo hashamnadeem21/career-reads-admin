@@ -1,4 +1,4 @@
-import { Plus, X } from "lucide-react";
+import { Bot, Plus, X } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonClasses } from "@/components/admin/Button";
@@ -13,11 +13,24 @@ import { getJobCategories, listJobs, parseJobListParams } from "@/lib/jobs/queri
 
 export const metadata: Metadata = { title: "Jobs" };
 
+/** The current list's address with the job agent filter switched on or off (back to page 1). */
+function agentToggle(sp: Record<string, string | string[] | undefined>, origin: "agent" | null): string {
+  const next = new URLSearchParams();
+  for (const [key, value] of Object.entries(sp)) {
+    if (key === "origin" || key === "page" || value === undefined) continue;
+    for (const v of Array.isArray(value) ? value : [value]) next.append(key, v);
+  }
+  if (origin) next.set("origin", origin);
+  const qs = next.toString();
+  return qs ? `/jobs?${qs}` : "/jobs";
+}
+
 /** Staff see every job; company accounts see only their own (enforced in the queries). */
 export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
   const user = await requireUser();
   const isCompany = user.role === "company";
-  const params = parseJobListParams(await searchParams);
+  const sp = await searchParams;
+  const params = parseJobListParams(sp);
   const [list, categories, filterCompany] = await Promise.all([
     listJobs(user, params),
     getJobCategories(),
@@ -52,6 +65,22 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
           </Link>
         </p>
       )}
+      {!isCompany && (
+        <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted">
+          {params.origin === "agent" ? (
+            <>
+              <Bot className="h-4 w-4" aria-hidden /> Showing jobs added by the job agent
+              <Link href={agentToggle(sp, null)} className="inline-flex items-center gap-1 font-semibold text-link hover:underline">
+                <X className="h-3.5 w-3.5" aria-hidden /> Show all
+              </Link>
+            </>
+          ) : (
+            <Link href={agentToggle(sp, "agent")} className="inline-flex items-center gap-1.5 font-semibold text-link hover:underline">
+              <Bot className="h-4 w-4" aria-hidden /> Only jobs added by the job agent
+            </Link>
+          )}
+        </p>
+      )}
       <GlassPanel className="rise-in">
         <ListToolbar
           placeholder={isCompany ? "Search title or city…" : "Search title, company or city…"}
@@ -67,7 +96,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
         />
         <JobsTable
           needsReview={isCompany && !user.companyAutoPublish}
-          filtered={Boolean(params.q || params.status || params.category || params.company)}
+          filtered={Boolean(params.q || params.status || params.category || params.company || params.origin)}
           pageInfo={{ page: list.page, pageSize: list.pageSize, total: list.total }}
           rows={list.rows.map(({ job, categoryName, accountName, applications }) => ({
             slug: job.slug,

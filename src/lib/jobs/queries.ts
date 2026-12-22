@@ -19,6 +19,8 @@ export interface JobListParams {
   category?: string;
   /** Staff only: one company account's jobs. */
   company?: string;
+  /** Staff only: "agent" = jobs the job agent imported, "manual" = jobs made here. */
+  origin?: "agent" | "manual";
   page?: number;
   sort?: JobSort;
   dir?: "asc" | "desc";
@@ -34,6 +36,7 @@ export function parseJobListParams(sp: Record<string, string | string[] | undefi
     status: (JOB_STATUS_FILTERS as readonly string[]).includes(status ?? "") ? (status as JobStatusFilter) : undefined,
     category: one(sp.category)?.slice(0, 80),
     company: /^[0-9a-f-]{36}$/i.test(one(sp.company) ?? "") ? one(sp.company) : undefined,
+    origin: one(sp.origin) === "agent" || one(sp.origin) === "manual" ? (one(sp.origin) as "agent" | "manual") : undefined,
     page: Number.isFinite(page) && page > 0 ? page : 1,
     sort: sort && sort in SORTS ? (sort as JobSort) : "updated",
     dir: one(sp.dir) === "asc" ? "asc" : "desc",

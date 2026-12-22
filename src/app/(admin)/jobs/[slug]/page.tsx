@@ -1,4 +1,4 @@
-import { Building2, CalendarClock, Eye, FileUser, MessageSquareWarning, MousePointerClick, ShieldCheck } from "lucide-react";
+import { Bot, Building2, CalendarClock, ExternalLink, Eye, FileUser, MessageSquareWarning, MousePointerClick, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -92,6 +92,22 @@ export default async function EditJobPage({ params }: PageProps<"/jobs/[slug]">)
         }
       />
 
+      {job.sourceUrl && !isCompany && (
+        <p className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl bg-inset px-4 py-3 text-sm text-muted">
+          <Bot className="h-4 w-4 shrink-0" aria-hidden />
+          Added by the job agent from
+          <a
+            href={job.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="inline-flex min-w-0 items-center gap-1 font-medium text-link hover:underline"
+          >
+            <span className="truncate">{new URL(job.sourceUrl).hostname}</span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          </a>
+          · check it against the original posting before publishing.
+        </p>
+      )}
       {job.review === "pending" && (
         <p role="status" className="mb-5 flex items-start gap-3 rounded-2xl bg-info-soft px-4 py-3 text-sm text-link">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />

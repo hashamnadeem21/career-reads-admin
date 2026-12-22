@@ -95,6 +95,10 @@ export interface JobRow {
   status: ContentStatus;
   featured: boolean;
   sample: boolean;
+  /** The original posting, for jobs the job agent imported (null for jobs made here). */
+  sourceUrl: string | null;
+  /** What kind of site it was imported from ("company-site", "ats", "government"…). */
+  source: string | null;
   createdBy: string | null;
   createdAt: Date;
   updatedAt: Date;
